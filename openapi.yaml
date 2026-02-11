@@ -1,0 +1,293 @@
+openapi: 3.0.3
+info:
+  title: API Proveedor de Hoteles
+  description: Servicio simulado que proporciona información de hoteles y gestiona reservas con datos hardcodeados
+  version: 1.0.0
+  contact:
+    name: Equipo de desarrollo
+
+servers:
+  - url: http://localhost:8000
+    description: Servidor local de desarrollo
+
+paths:
+  /hotels:
+    get:
+      summary: Obtener listado de hoteles
+      description: Devuelve listado completo de hoteles disponibles con información básica
+      operationId: getHotels
+      tags:
+        - Hoteles
+      responses:
+        '200':
+          description: Listado de hoteles obtenido exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelListResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /hotels/{hotel_id}:
+    get:
+      summary: Obtener detalle de hotel
+      description: Devuelve información detallada del hotel incluyendo amenidades y listado completo de habitaciones
+      operationId: getHotelDetail
+      tags:
+        - Hoteles
+      parameters:
+        - name: hotel_id
+          in: path
+          required: true
+          description: Identificador único del hotel
+          schema:
+            type: string
+            example: hotel_001
+      responses:
+        '200':
+          description: Detalle del hotel obtenido exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelDetail'
+        '404':
+          description: Hotel no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /bookings:
+    post:
+      summary: Crear reserva simulada
+      description: Simula la confirmación de una reserva. Devuelve ID generado aleatoriamente, no persiste datos reales
+      operationId: createBooking
+      tags:
+        - Reservas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingRequest'
+      responses:
+        '200':
+          description: Reserva procesada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResponse'
+        '400':
+          description: Datos de reserva inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    HotelListResponse:
+      type: object
+      required:
+        - hotels
+      properties:
+        hotels:
+          type: array
+          items:
+            $ref: '#/components/schemas/HotelBasic'
+
+    HotelBasic:
+      type: object
+      required:
+        - id
+        - name
+        - city
+        - description
+      properties:
+        id:
+          type: string
+          description: Identificador único del hotel
+          example: hotel_001
+        name:
+          type: string
+          description: Nombre del hotel
+          example: Hotel Plaza Mayor
+        city:
+          type: string
+          description: Ciudad donde se ubica el hotel
+          example: Madrid
+        description:
+          type: string
+          description: Descripción breve del hotel
+          example: Hotel céntrico en el corazón de Madrid
+
+    HotelDetail:
+      type: object
+      required:
+        - id
+        - name
+        - city
+        - description
+        - extended_description
+        - amenities
+        - rooms
+      properties:
+        id:
+          type: string
+          description: Identificador único del hotel
+          example: hotel_001
+        name:
+          type: string
+          description: Nombre del hotel
+          example: Hotel Plaza Mayor
+        city:
+          type: string
+          description: Ciudad donde se ubica el hotel
+          example: Madrid
+        description:
+          type: string
+          description: Descripción breve del hotel
+          example: Hotel céntrico en el corazón de Madrid
+        extended_description:
+          type: string
+          description: Descripción extendida con más detalles del hotel
+          example: Nuestro hotel boutique ofrece una experiencia única en pleno centro histórico de Madrid
+        amenities:
+          type: array
+          description: Lista de servicios y comodidades del hotel
+          items:
+            type: string
+          example:
+            - WiFi gratuito
+            - Desayuno buffet
+            - Gimnasio 24h
+        rooms:
+          type: array
+          description: Habitaciones disponibles en el hotel
+          items:
+            $ref: '#/components/schemas/Room'
+
+    Room:
+      type: object
+      required:
+        - id
+        - number
+        - type
+        - capacity
+        - price_per_night
+      properties:
+        id:
+          type: string
+          description: Identificador único de la habitación
+          example: room_101
+        number:
+          type: string
+          description: Número de habitación
+          example: "101"
+        type:
+          type: string
+          description: Tipo de habitación
+          example: doble
+          enum:
+            - individual
+            - doble
+            - doble superior
+            - suite
+        capacity:
+          type: integer
+          description: Capacidad máxima de huéspedes
+          example: 2
+          minimum: 1
+        price_per_night:
+          type: number
+          format: float
+          description: Precio por noche en euros
+          example: 120.00
+          minimum: 0
+
+    BookingRequest:
+      type: object
+      required:
+        - hotel_id
+        - room_id
+        - check_in
+        - check_out
+        - guests
+      properties:
+        hotel_id:
+          type: string
+          description: Identificador del hotel
+          example: hotel_001
+        room_id:
+          type: string
+          description: Identificador de la habitación
+          example: room_102
+        check_in:
+          type: string
+          format: date
+          description: Fecha de entrada en formato YYYY-MM-DD
+          example: "2026-03-15"
+        check_out:
+          type: string
+          format: date
+          description: Fecha de salida en formato YYYY-MM-DD
+          example: "2026-03-18"
+        guests:
+          type: integer
+          description: Número de huéspedes
+          example: 2
+          minimum: 1
+
+    BookingResponse:
+      type: object
+      required:
+        - booking_id
+        - status
+      properties:
+        booking_id:
+          type: string
+          description: Identificador único generado aleatoriamente
+          example: BK789456123
+        status:
+          type: string
+          description: Estado de la reserva simulada
+          example: confirmed
+          enum:
+            - confirmed
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Código o tipo de error
+          example: NOT_FOUND
+        message:
+          type: string
+          description: Mensaje descriptivo del error
+          example: El hotel solicitado no existe
+
+tags:
+  - name: Hoteles
+    description: Operaciones relacionadas con consulta de hoteles
+  - name: Reservas
+    description: Operaciones relacionadas con gestión de reservas
