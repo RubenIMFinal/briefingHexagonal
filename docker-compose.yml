@@ -1,0 +1,20 @@
+services:
+  provider:
+    build: ./provider_api
+    container_name: provider_container
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./provider_api:/app
+    command: python manage.py runserver 0.0.0.0:8000
+
+  client:
+    build: ./client_api
+    container_name: client_container
+    ports:
+      - "8002:8000"
+    volumes:
+      - ./client_api:/app
+    command: python manage.py runserver 0.0.0.0:8000
+    depends_on:
+      - provider
