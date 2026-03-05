@@ -14,7 +14,10 @@ services:
     ports:
       - "8002:8000"
     volumes:
+      - ./client_api/data:/app/data
       - ./client_api:/app
-    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      - PROVIDER_URL=http://provider:8000
     depends_on:
       - provider
+    command: python manage.py runserver 0.0.0.0:8000
